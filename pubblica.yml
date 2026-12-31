@@ -5,9 +5,6 @@ on:
     - cron: "0 9 * * *"   # 09:00 UTC = 10:00 in Italia (inverno). In estate usa "0 8 * * *".
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   pubblica:
     runs-on: ubuntu-latest
@@ -20,24 +17,10 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Pubblica la prossima offerta
+      - name: Pubblica la prossima offerta da Notion
         env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
-        run: python bot.py
-
-      - name: Diagnostica
-        run: |
-          echo "--- contenuto posted.json ---"
-          cat posted.json || echo "posted.json non trovato"
-          echo "--- stato git ---"
-          git status
-
-      - name: Salva lo stato delle offerte pubblicate
-        run: |
-          git config user.name "bici-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add posted.json
-          git diff --cached --quiet && echo "Nessuna modifica da salvare" || git commit -m "Aggiorna offerte pubblicate"
-          git push
+        run: python notion_bot.py
