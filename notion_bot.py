@@ -1,19 +1,13 @@
 """
 Bot offerte bici elettriche: legge le offerte da un database Notion,
-pubblica la prima non ancora pubblicata su Telegram e scrive la data
-nella colonna 'Pubblicato'.
-
-Variabili d'ambiente (in .env o nei segreti GitHub):
-  NOTION_TOKEN, NOTION_DATABASE_ID, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
-
-Uso:
-  python notion_bot.py --dry-run   # mostra il post senza inviarlo
-  python notion_bot.py             # pubblica la prossima offerta
+aggiunge il tag affiliato ai link Amazon, pubblica la prima non ancora
+pubblicata su Telegram e scrive la data nella colonna 'Pubblicato'.
 """
 import html
 import os
 import sys
 from datetime import date
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 from dotenv import load_dotenv
@@ -34,6 +28,17 @@ NOTION_HEADERS = {
 }
 HEADER = "🔥 <b>OFFERTE BiCi ELETTRICHE</b> 🔥"
 DRY_RUN = "--dry-run" in sys.argv
+
+
+def add_affiliate_tag(url: str) -> str:
+    """Aggiunge il tag affiliato a un link Amazon, se non è già presente."""
+    if not PARTNER_TAG or "amazon." not in url:
+        return url
+    parts = urlparse(url)
+    query = dict(parse_qsl(parts.query))
+    if "tag" not in query:
+        query["tag"] = PARTNER_TAG
+    return urlunparse(parts._replace(query=urlencode(query)))
 
 
 def plain_text(prop: dict) -> str:
@@ -86,7 +91,7 @@ def build_message(o: dict) -> str:
         prezzo += f" (-{o['discount']}%)"
     lines.append(prezzo)
     lines.append("")
-    lines.append(html.escape(o["link"]))  # Telegram mostra l'anteprima Amazon
+    lines.append(html.escape(o["link"]))
     return "\n".join(lines)
 
 
