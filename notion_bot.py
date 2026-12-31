@@ -24,6 +24,7 @@ NOTION_TOKEN = os.getenv("NOTION_TOKEN")
 NOTION_DATABASE_ID = os.getenv("NOTION_DATABASE_ID")
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+PARTNER_TAG = os.getenv("AMAZON_PARTNER_TAG")
 
 NOTION_VERSION = "2022-06-28"
 NOTION_HEADERS = {
@@ -57,8 +58,8 @@ def next_offer() -> dict | None:
     for page in r.json().get("results", []):
         p = page["properties"]
         titolo = plain_text(p.get("Titolo", {}))
-        link = (p.get("Link", {}).get("url") or "").strip()
-        if not titolo or not link or "CANCELLA" in titolo.upper():
+        link_raw = (p.get("Link", {}).get("url") or "").strip()
+        if not titolo or not link_raw or "CANCELLA" in titolo.upper():
             continue
         prezzo = plain_text(p.get("Prezzo", {}))
         sconto = p.get("Sconto", {}).get("number")
@@ -69,7 +70,7 @@ def next_offer() -> dict | None:
             "price": prezzo,
             "discount": int(sconto) if sconto else None,
             "stars": int(stelle) if stelle else None,
-            "link": link,
+            "link": add_affiliate_tag(link_raw),
         }
     return None
 
