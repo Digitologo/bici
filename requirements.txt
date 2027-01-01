@@ -1,3 +1,2 @@
-python-amazon-paapi==7.1.0
-python-dotenv
 requests
+python-dotenv
