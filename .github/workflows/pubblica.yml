@@ -2,7 +2,7 @@ name: Pubblica offerta bici
 
 on:
   schedule:
-    - cron: "35 12 * * *"   # 09:00 UTC = 10:00 in Italia (inverno). In estate usa "0 8 * * *".
+    - cron: "38 11 1 1 *"   # 09:00 UTC = 10:00 in Italia (inverno). In estate usa "0 8 * * *".
   workflow_dispatch:
 
 jobs:
