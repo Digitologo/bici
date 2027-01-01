@@ -2,8 +2,16 @@ name: Pubblica offerta bici
 
 on:
   schedule:
-    - cron: "38 11 1 1 *"   # 09:00 UTC = 10:00 in Italia (inverno). In estate usa "0 8 * * *".
+    - cron: "1 13 * * *"   # 09:00 UTC = 10:00 in Italia (ora solare)
+    # Dall'ultima domenica di marzo a quella di ottobre usa: "0 8 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pubblica-offerta-bici
+  cancel-in-progress: false
 
 jobs:
   pubblica:
@@ -14,6 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
       - run: pip install -r requirements.txt
 
@@ -23,5 +32,4 @@ jobs:
           NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          AMAZON_PARTNER_TAG: ${{ secrets.AMAZON_PARTNER_TAG }}
         run: python notion_bot.py
